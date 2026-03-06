@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+  margin:0; height:100vh;
+  background:linear-gradient(135deg,#ff758c,#ff7eb3);
+  font-family: 'Fredoka One', cursive;
+  display:flex; justify-content:center; align-items:center;
+  overflow:hidden; color:white; text-align:center; position:relative;
+}
+
+.card{
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(15px);
+  padding:40px; border-radius:25px;
+  max-width:850px; width:90%;
+  border:3px solid transparent;
+  box-shadow:0 0 25px #ff4f81, 0 0 50px #fffacd;
+  z-index:2;
+  animation:floatCard 3s ease-in-out infinite alternate, glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes floatCard{ 0%{transform:translateY(0);} 100%{transform:translateY(-10px);} }
+@keyframes glow{ 0%{box-shadow:0 0 20px #ff4f81,0 0 40px #fffacd;} 100%{box-shadow:0 0 35px #ff4f81,0 0 70px #fffacd;} }
+
+button{ padding:15px 35px; border:none; border-radius:30px; font-size:18px; cursor:pointer; background:white; color:#ff4f81; margin-top:20px; font-family: 'Fredoka One', cursive; transition: 0.3s; }
+button:hover{ transform:scale(1.1); background:#ffb6c1; color:white; }
+input{ padding:12px; border-radius:15px; border:none; margin-top:15px; font-size:16px; width:80%; text-align:center; outline:none; font-family: 'Fredoka One', cursive; }
+
+/* PHASE 1 & 2 STYLING */
+.phase1-container{ position:relative; display:flex; justify-content:center; align-items:center; width:100%; }
+.phase1-side{ position:absolute; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; }
+img.gallery-img{ max-width:350px; border-radius:15px; margin-top:20px; }
+.side-gif{ position:absolute; top:50%; transform:translateY(-50%); z-index:1; display:none; width:300px; }
+
+/* PHASE 3 BOXES */
+.phase3-boxes{ display:grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); width:100%; height:100vh; gap:20px; padding:20px; box-sizing:border-box; }
+.phase3-box{ background:rgba(255,255,255,0.2); border-radius:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition: 0.3s; color:transparent; padding:15px; text-align:center; }
+.phase3-box.revealed{ background:rgba(255,255,255,0.3); color:white; }
+
+/* PHASE 4 - THE GAME STACK */
+#phase4{ display:none; flex-direction:column; align-items:center; gap:20px; }
+.music-controls{ display:flex; align-items:center; gap:30px; background:rgba(255,255,255,0.1); padding:20px; border-radius:20px; width:100%; justify-content:center; }
+#lonelyImgInCard{ width:100px; border-radius:10px; }
+
+#game-container{ display:none; margin-top:10px; width: 100%; }
+.memory-grid{ display:grid; grid-template-columns: repeat(7, 1fr); gap:12px; justify-content: center; }
+.memory-card{
+  width:95px; height:95px; background:rgba(255,255,255,0.2);
+  border-radius:12px; cursor:pointer; display:flex; justify-content:center; align-items:center;
+  border: 2px solid rgba(255,255,255,0.3); position:relative; overflow:hidden;
+}
+.memory-card img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.memory-card.flipped img { display: block; }
+.memory-card.flipped { background: white; cursor: default; transform: rotateY(180deg); transition: transform 0.4s; }
+.memory-card.matched { border-color: #fffacd; box-shadow: 0 0 15px #fffacd; }
+
+</style>
+</head>
+
+<body>
+
+<div class="phase1-container" id="phase1">
+  <div class="phase1-side" style="left:60px;"><img src="avlina.jpg" style="width:250px;"><img src="plotting.gif" style="width:250px;"></div>
+  <div class="card">
+    <h1>HAPPY BIRTHDAY TO THE PRETTIEST GIRL IN THE WORLD</h1>
+    <p><strong>PASSWORD: DD/MM/YY</strong></p>
+    <input type="text" id="passInput"><br>
+    <button onclick="checkPass()">Unlock 🎁</button>
+  </div>
+  <div class="phase1-side" style="right:60px;"><img src="avlina2.jpg" style="width:250px;"><img src="age.gif" style="width:250px;"></div>
+</div>
+
+<div class="card" id="phase2" style="display:none">
+  <p id="aboveTitle" style="font-size:26px; color:#fffacd;"></p>
+  <img id="mainGallery" class="gallery-img">
+  <p id="subTitle" style="font-size:22px; margin-top:10px;"></p>
+  <button id="nextBtn" onclick="nextGallery()">NEXT ❤️</button>
+  <div id="plushieArea" style="display:none">
+    <p><strong>WHO IS AVLINA'S FAVORITE PLUSHIE?</strong></p>
+    <input type="text" id="plushieInput"><br>
+    <button onclick="checkPlushie()">Confirm ✅</button>
+  </div>
+</div>
+
+<div id="phase3" style="display:none; width:100vw; height:100vh;">
+  <div class="phase3-boxes">
+    <div class="phase3-box" onclick="revealBox(this, 1)"></div>
+    <div class="phase3-box" onclick="revealBox(this, 2)"></div>
+    <div class="phase3-box" onclick="revealBox(this, 3)"></div>
+    <div class="phase3-box" onclick="revealBox(this, 4)"></div>
+    <div class="phase3-box" onclick="revealBox(this, 5)"></div>
+    <div class="phase3-box" onclick="revealBox(this, 6)"></div>
+  </div>
+</div>
+
+<div class="card" id="phase4">
+  <div class="music-controls">
+    <button id="musicBtn" onclick="toggleMusic()">Play Song 🎵</button>
+    <img src="lonely.jpg" id="lonelyImgInCard">
+  </div>
+  
+  <div id="game-container">
+    <p style="margin-bottom:15px; color: #fffacd;">Match the pairs to find the final secret!</p>
+    <div class="memory-grid" id="memoryGrid"></div>
+  </div>
+
+  <button id="toPhase5" style="display:none; background:#fffacd; color:#ff4f81; border: 2px solid #ff4f81;" onclick="alert('Proceeding to Phase 5...')">
+    PROCEED TO THE END ✨
+  </button>
+  
+  <audio id="bdaySong"><source src="https://res.cloudinary.com/dgfrhnnkm/video/upload/v1772814713/lonely_uhm42e.mp3" type="audio/mpeg"></audio>
+</div>
+
+<script>
+let song = document.getElementById('bdaySong');
+let musicStarted = false;
+
+// GALLERY DATA
+let imgData = [
+  {src:"avlina3.jpg", t1:"LITTLE ANGEL", t2:"AN ANGEL WAS BORN"},
+  {src:"avlina4.jpg", t1:"GROWN ANGEL", t2:"INTELLIGENCE REMAINED THE SAME"},
+  {src:"avlina5.jpg", t1:"SIGMA", t2:"FLEXING HER JAWLINE OUT HERE"},
+  {src:"avlina6.jpg", t1:"MONKEY", t2:"WOW DA WHAT A SMILE HEHEHE"},
+  {src:"avlina7.jpg", t1:"NONCHALANT TAMILIAN", t2:"TOO MUCH AURA"},
+  {src:"avlina8.jpg", t1:"DWARF", t2:"5'3 ASS THINKS SHES TALL"}
+];
+let gIndex = 0;
+
+function checkPass() {
+  let val = document.getElementById('passInput').value;
+  if(val === "13/03/08" || val === "13/3/08") {
+    document.getElementById('phase1').style.display='none';
+    document.getElementById('phase2').style.display='block';
+    updateGallery();
+  }
+}
+
+function updateGallery() {
+  document.getElementById('mainGallery').src = imgData[gIndex].src;
+  document.getElementById('aboveTitle').innerText = imgData[gIndex].t1;
+  document.getElementById('subTitle').innerText = imgData[gIndex].t2;
+}
+
+function nextGallery() {
+  gIndex++;
+  if(gIndex < imgData.length) {
+    updateGallery();
+    if(gIndex === 5) {
+      document.getElementById('nextBtn').style.display='none';
+      document.getElementById('plushieArea').style.display='block';
+    }
+  }
+}
+
+function checkPlushie() {
+  if(document.getElementById('plushieInput').value.toLowerCase() === "chimmy") {
+    document.getElementById('phase2').style.display='none';
+    document.getElementById('phase3').style.display='block';
+  }
+}
+
+function revealBox(el, num) {
+  el.classList.add('revealed');
+  if(num===1) el.innerText = "Happy Birthday buddy! Have the best day ever!";
+  if(num===2) el.innerText = "Your family is so lucky to have you!";
+  if(num===3) el.innerText = "Best model and best psychologist!";
+  if(num===4) el.innerText = "Grateful for all our memories!";
+  if(num===6) el.innerText = "Stay strong and keep shining!";
+  if(num===5) {
+    el.innerHTML = `What is Avlina's fav dog?<br><input id="dogIn" style="width:140px; margin-bottom:5px;"><br><button onclick="checkDog()">Go</button>`;
+  }
+}
+
+function checkDog() {
+  if(document.getElementById('dogIn').value.toLowerCase() === "australian shepherd") {
+    new Audio("https://www.soundjay.com/misc/sounds/party-horn-01.mp3").play();
+    document.getElementById('phase3').style.display='none';
+    document.getElementById('phase4').style.display='flex';
+  }
+}
+
+// PHASE 4 MUSIC & GAME
+function toggleMusic() {
+  if(song.paused) {
+    song.play();
+    document.getElementById('musicBtn').innerText = "Pause Song ⏸️";
+    if(!musicStarted) {
+      musicStarted = true;
+      document.getElementById('game-container').style.display = 'block';
+      setupMemoryGame();
+    }
+  } else {
+    song.pause();
+    document.getElementById('musicBtn').innerText = "Play Song 🎵";
+  }
+}
+
+const memoryFiles = ['aussie2.gif', 'avlina9.jpg', 'milk.gif', 'grape.gif', 'chimmy.gif', 'avlina10.jpg', 'avlina11.jpg'];
+let memoryItems = [...memoryFiles, ...memoryFiles];
+let flipped = [];
+let matchedCount = 0;
+
+function setupMemoryGame() {
+  const grid = document.getElementById('memoryGrid');
+  memoryItems.sort(() => 0.5 - Math.random());
+  grid.innerHTML = '';
+  memoryItems.forEach((file) => {
+    const card = document.createElement('div');
+    card.className = 'memory-card';
+    card.dataset.val = file;
+    card.innerHTML = `<img src="${file}">`;
+    card.onclick = () => flipCard(card);
+    grid.appendChild(card);
+  });
+}
+
+function flipCard(card) {
+  if(flipped.length < 2 && !card.classList.contains('flipped')) {
+    card.classList.add('flipped');
+    flipped.push(card);
+    if(flipped.length === 2) {
+      setTimeout(checkMatch, 800);
+    }
+  }
+}
+
+function checkMatch() {
+  if(flipped[0].dataset.val === flipped[1].dataset.val) {
+    flipped[0].classList.add('matched');
+    flipped[1].classList.add('matched');
+    matchedCount++;
+    if(matchedCount === 7) {
+      document.getElementById('toPhase5').style.display = 'inline-block';
+      confetti({ particleCount: 200, spread: 80, origin: { y: 0.7 } });
+    }
+  } else {
+    flipped[0].classList.remove('flipped');
+    flipped[1].classList.remove('flipped');
+  }
+  flipped = [];
+}
+</script>
+
+</body>
+</html>
